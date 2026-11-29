@@ -59,10 +59,32 @@ def default_cache_dir() -> Path:
 
 
 def _container_user() -> list[str]:
-    # On Linux, files written in the container would otherwise belong to root.
+    """Run as the host user (Linux). Used for simple tools such as the host test."""
     if sys.platform.startswith("linux"):
         return ["--user", f"{os.getuid()}:{os.getgid()}", "-e", "HOME=/tmp"]
     return []
+
+
+def _hand_back(script: str, dirs: list[str]) -> tuple[list[str], str]:
+    """Toolchain images expect root (SDK registration, tool caches under /opt).
+
+    On Linux, run as root and give the output back to the host user when the
+    script exits, whether it succeeded or not. Docker Desktop on macOS maps
+    ownership itself.
+    """
+    if not sys.platform.startswith("linux"):
+        return [], script
+    env = ["-e", f"AIRGRAFT_HOST_UID={os.getuid()}", "-e", f"AIRGRAFT_HOST_GID={os.getgid()}"]
+    trap = (
+        'trap \'chown -R "$AIRGRAFT_HOST_UID:$AIRGRAFT_HOST_GID" '
+        + " ".join(dirs)
+        + " 2>/dev/null || true' EXIT"
+    )
+    return env, f"{trap}\n{script}"
+
+
+def esp_idf_script() -> str:
+    return "set -eu\nidf.py -B build build"
 
 
 def zephyr_script(board: Board) -> str:
@@ -92,16 +114,18 @@ def container_command(
     mcuboot_key: Path | None = None,
 ) -> list[str]:
     image = TOOLCHAIN_IMAGES[board.framework]
-    base = [docker, "run", "--rm", *_container_user()]
     if board.framework == "esp-idf":
-        return [*base, "-v", f"{app_dir}:/project", "-w", "/project", image,
-                "idf.py", "-B", "build", "build"]  # fmt: skip
+        env, script = _hand_back(esp_idf_script(), ["/project"])
+        return [docker, "run", "--rm", *env, "-v", f"{app_dir}:/project", "-w", "/project",
+                image, "bash", "-c", script]  # fmt: skip
     workspace = cache_dir / "zephyr-workspace"
-    args = [*base, "-v", f"{workspace}:/ws", "-v", f"{app_dir}:/app", "-w", "/ws"]
+    env, script = _hand_back(zephyr_script(board), ["/app", "/ws"])
+    args = [docker, "run", "--rm", *env, "-v", f"{workspace}:/ws", "-v", f"{app_dir}:/app",
+            "-w", "/ws"]  # fmt: skip
     if mcuboot_key is not None:
         args += ["-v", f"{mcuboot_key.resolve().parent}:/keys:ro",
                  "-e", f"AIRGRAFT_MCUBOOT_KEY=/keys/{mcuboot_key.name}"]  # fmt: skip
-    return [*args, image, "bash", "-c", zephyr_script(board)]
+    return [*args, image, "bash", "-c", script]
 
 
 def _image_digest(docker: str, image: str) -> str | None:
