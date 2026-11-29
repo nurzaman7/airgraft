@@ -1,0 +1,61 @@
+# Espressif ESP32-S3-DevKitC-1 with an ESP32-S3-WROOM-1 N8 module (8 MB quad flash).
+# Pin data follows the DevKitC-1 user guide and the ESP32-S3 datasheet.
+id: esp32s3-devkitc-1
+name: Espressif ESP32-S3-DevKitC-1 (N8, 8 MB flash)
+soc: esp32s3
+framework: esp-idf
+firmware: esp32s3            # directory under firmware/
+build_target: esp32s3        # IDF_TARGET
+links: [wifi, ble]
+
+# Delivery mode -> link the device receives updates over.
+delivery:
+  direct: wifi               # the device pulls signed releases from the channel itself
+
+update:
+  scheme: esp-ota-ab         # two OTA app slots, bootloader rollback enabled
+  slot_size: 0x380000        # ota_0 / ota_1 in firmware/esp32s3/partitions.csv
+  reserved_bytes: 0
+
+# Pins a sensor may use, with what they can do. ADC2 (GPIO11-20) is listed as
+# GPIO only, because ADC2 cannot be read while Wi-Fi is running.
+pins:
+  GPIO1: [gpio, adc]
+  GPIO2: [gpio, adc]
+  GPIO4: [gpio, adc]
+  GPIO5: [gpio, adc]
+  GPIO6: [gpio, adc]
+  GPIO7: [gpio, adc]
+  GPIO10: [gpio, adc]
+  GPIO11: [gpio]
+  GPIO12: [gpio]
+  GPIO13: [gpio]
+  GPIO14: [gpio]
+  GPIO15: [gpio]
+  GPIO16: [gpio]
+  GPIO17: [gpio]
+  GPIO18: [gpio]
+  GPIO21: [gpio]
+  GPIO39: [gpio]
+  GPIO40: [gpio]
+  GPIO41: [gpio]
+  GPIO42: [gpio]
+  GPIO47: [gpio]
+
+reserved_pins:
+  GPIO0: strapping pin (boot mode)
+  GPIO3: strapping pin (JTAG source)
+  GPIO45: strapping pin (VDD_SPI voltage)
+  GPIO46: strapping pin (boot mode)
+  GPIO19: native USB D-
+  GPIO20: native USB D+
+  GPIO43: UART0 TX (console)
+  GPIO44: UART0 RX (console)
+  GPIO35: octal PSRAM on R8 module variants
+  GPIO36: octal PSRAM on R8 module variants
+  GPIO37: octal PSRAM on R8 module variants
+  GPIO38: on-board RGB LED (board v1.1)
+  GPIO48: on-board RGB LED (board v1.0)
+
+i2c:
+  i2c0: {sda: GPIO8, scl: GPIO9}

@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+dist/
+
+# Airgraft outputs
+out/
+channel/
+keys/
+*.key.pem
+
+# Firmware build products (when building outside `airgraft build`)
+firmware/*/build/
+firmware/*/generated/
+firmware/*/sdkconfig
+firmware/*/sdkconfig.old
+firmware/*/managed_components/
+firmware/*/dependencies.lock
+
+.DS_Store

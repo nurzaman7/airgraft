@@ -1,0 +1,25 @@
+# West manifest for the Zephyr workspace `airgraft build` keeps in its cache
+# (~/.cache/airgraft/zephyr-workspace). Pinned to the Zephyr release the
+# template is tested with; only the modules an nRF52840 + MCUboot build needs.
+manifest:
+  self:
+    path: manifest
+
+  remotes:
+    - name: zephyrproject-rtos
+      url-base: https://github.com/zephyrproject-rtos
+
+  projects:
+    - name: zephyr
+      remote: zephyrproject-rtos
+      revision: v4.4.2
+      import:
+        name-allowlist:
+          - cmsis
+          - cmsis_6
+          - hal_nordic
+          - mbedtls
+          - mcuboot
+          - segger
+          - tf-psa-crypto
+          - zcbor

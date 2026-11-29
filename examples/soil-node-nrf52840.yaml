@@ -1,0 +1,25 @@
+# The same node on an nRF52840, which has no Wi-Fi: a gateway fetches and
+# verifies each release, then pushes it to the node over Bluetooth LE.
+apiVersion: airgraft.dev/v1alpha1
+kind: Firmware
+metadata:
+  name: soil-node-ble
+  version: 0.1.0
+  description: Soil moisture and microclimate node updated through a BLE gateway
+spec:
+  board: nrf52840dk
+  sensors:
+    - id: soil
+      type: soil_moisture_analog
+      pins: {signal: P0.03}
+    - id: battery
+      type: battery_voltage
+      pins: {signal: P0.04}
+    - id: air
+      type: sht4x
+      bus: i2c0
+  sampling:
+    interval_s: 300
+  update:
+    delivery: gateway
+    channel: https://updates.example.com/airgraft/soil-node-ble-nrf52840

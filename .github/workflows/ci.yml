@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: Lint and test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - run: ruff check . && ruff format --check .
+      - run: pytest -q
+      - run: airgraft validate examples/soil-node-*.yaml
+
+  firmware:
+    # Spec -> build in the pinned container -> plan -> signed release -> verify,
+    # for each board. The ESP32-S3 job also runs the device's manifest checks on
+    # the host against the release it just made.
+    name: Firmware (${{ matrix.board }})
+    needs: python
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - board: esp32s3-devkitc-1
+            spec: examples/soil-node-esp32s3.yaml
+            name: soil-node
+          - board: nrf52840dk
+            spec: examples/soil-node-nrf52840.yaml
+            name: soil-node-ble
+    env:
+      OUT: out/${{ matrix.name }}-${{ matrix.board }}
+      CHANNEL: channel/${{ matrix.name }}-${{ matrix.board }}
+    steps:
+      - name: Free disk space for the toolchain images
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+
+      - name: Cache the Zephyr workspace
+        if: matrix.board == 'nrf52840dk'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/airgraft/zephyr-workspace
+          key: zephyr-ws-${{ hashFiles('firmware/nrf52840/west.yml') }}
+
+      - name: Throwaway release key for this run
+        run: airgraft keygen --out-dir keys
+
+      - name: Build
+        run: airgraft build ${{ matrix.spec }} --pubkey keys/airgraft-signing.pub.pem
+
+      - name: Plan
+        run: airgraft plan ${{ matrix.spec }} --image "$OUT/firmware.bin" --lora
+
+      - name: Release and verify
+        run: |
+          airgraft release ${{ matrix.spec }} --build-dir "$OUT" \
+            --key keys/airgraft-signing.key.pem --channel "$CHANNEL"
+          airgraft verify "$CHANNEL" --pubkey keys/airgraft-signing.pub.pem
+          sha256sum "$OUT/firmware.bin"
+
+      - name: Device-side manifest checks on the host
+        if: matrix.board == 'esp32s3-devkitc-1'
+        run: pytest -q -rA tests/test_firmware_host.py
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: firmware-${{ matrix.board }}
+          retention-days: 14
+          path: |
+            ${{ env.CHANNEL }}
+            ${{ env.OUT }}/build-info.json
+            ${{ env.OUT }}/build.log

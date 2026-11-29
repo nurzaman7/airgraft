@@ -1,0 +1,210 @@
+{
+  "$defs": {
+    "FirmwareSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "board": {
+          "title": "Board",
+          "type": "string"
+        },
+        "sensors": {
+          "items": {
+            "$ref": "#/$defs/Sensor"
+          },
+          "maxItems": 16,
+          "minItems": 1,
+          "title": "Sensors",
+          "type": "array"
+        },
+        "sampling": {
+          "$ref": "#/$defs/Sampling"
+        },
+        "update": {
+          "$ref": "#/$defs/Update"
+        }
+      },
+      "required": [
+        "board",
+        "sensors",
+        "sampling",
+        "update"
+      ],
+      "title": "FirmwareSpec",
+      "type": "object"
+    },
+    "Metadata": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "description": "Firmware name, also the release name.",
+          "pattern": "^[a-z][a-z0-9-]{1,23}$",
+          "title": "Name",
+          "type": "string"
+        },
+        "version": {
+          "description": "MAJOR.MINOR.PATCH; must fit MCUboot (255.255.65535).",
+          "title": "Version",
+          "type": "string"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        }
+      },
+      "required": [
+        "name",
+        "version"
+      ],
+      "title": "Metadata",
+      "type": "object"
+    },
+    "Sampling": {
+      "additionalProperties": false,
+      "properties": {
+        "interval_s": {
+          "maximum": 86400,
+          "minimum": 1,
+          "title": "Interval S",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "interval_s"
+      ],
+      "title": "Sampling",
+      "type": "object"
+    },
+    "Sensor": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]{0,15}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "description": "Component name from the catalog (`airgraft components`).",
+          "title": "Type",
+          "type": "string"
+        },
+        "bus": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "I2C bus name; I2C sensors only.",
+          "title": "Bus"
+        },
+        "address": {
+          "anyOf": [
+            {
+              "maximum": 119,
+              "minimum": 8,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "I2C address override.",
+          "title": "Address"
+        },
+        "pins": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Role -> board pin, e.g. signal.",
+          "title": "Pins",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "type"
+      ],
+      "title": "Sensor",
+      "type": "object"
+    },
+    "Update": {
+      "additionalProperties": false,
+      "properties": {
+        "delivery": {
+          "enum": [
+            "direct",
+            "gateway"
+          ],
+          "title": "Delivery",
+          "type": "string"
+        },
+        "channel": {
+          "description": "Base URL where signed releases for this firmware are published.",
+          "maxLength": 200,
+          "title": "Channel",
+          "type": "string"
+        },
+        "check_interval_s": {
+          "default": 3600,
+          "maximum": 604800,
+          "minimum": 60,
+          "title": "Check Interval S",
+          "type": "integer"
+        },
+        "allow_insecure_http": {
+          "default": false,
+          "description": "Development only.",
+          "title": "Allow Insecure Http",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "delivery",
+        "channel"
+      ],
+      "title": "Update",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "apiVersion": {
+      "const": "airgraft.dev/v1alpha1",
+      "title": "Apiversion",
+      "type": "string"
+    },
+    "kind": {
+      "const": "Firmware",
+      "title": "Kind",
+      "type": "string"
+    },
+    "metadata": {
+      "$ref": "#/$defs/Metadata"
+    },
+    "spec": {
+      "$ref": "#/$defs/FirmwareSpec"
+    }
+  },
+  "required": [
+    "apiVersion",
+    "kind",
+    "metadata",
+    "spec"
+  ],
+  "title": "Airgraft firmware intent spec",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

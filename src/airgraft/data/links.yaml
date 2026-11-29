@@ -1,0 +1,12 @@
+# Delivery link models used by `airgraft plan`. Throughputs are planning
+# assumptions, not measurements; replace them with numbers from your hardware.
+links:
+  wifi:
+    description: device pulls the image over HTTP(S) on Wi-Fi
+    throughput_bytes_per_s: 100000   # effective rate including flash erase and write
+    chunk_size: 4096                 # read and flash-write block in firmware/esp32s3/main/ota_client.c
+  ble:
+    description: gateway pushes the image with MCUmgr SMP over Bluetooth LE
+    throughput_bytes_per_s: 15000    # 2M PHY, data length extension, MTU 498, SMP reassembly
+    chunk_size: 2400                 # image bytes per SMP upload request with the 2475-byte buffer
+                                     # set in firmware/nrf52840/prj.conf

@@ -1,0 +1,70 @@
+# Nordic nRF52840 DK (PCA10056). Pin data follows the DK hardware guide and
+# Zephyr's nrf52840dk/nrf52840 board files at v4.4.2.
+id: nrf52840dk
+name: Nordic nRF52840 DK
+soc: nrf52840
+framework: zephyr
+firmware: nrf52840                 # directory under firmware/
+build_target: nrf52840dk/nrf52840  # Zephyr board qualifier
+links: [ble, ieee802154]
+
+delivery:
+  gateway: ble                     # a gateway pushes releases with MCUmgr SMP over Bluetooth LE
+
+update:
+  scheme: mcuboot-swap
+  slot_size: 0x76000               # slot0_partition / slot1_partition in the v4.4.2 board DTS
+  reserved_bytes: 8192             # MCUboot trailer and swap sector, kept free (conservative)
+
+# SAADC inputs AIN0-AIN2 and AIN4-AIN7. AIN3 (P0.05) is the UART RTS line on the DK.
+pins:
+  P0.02: [gpio, adc]
+  P0.03: [gpio, adc]
+  P0.04: [gpio, adc]
+  P0.28: [gpio, adc]
+  P0.29: [gpio, adc]
+  P0.30: [gpio, adc]
+  P0.31: [gpio, adc]
+  P1.01: [gpio]
+  P1.02: [gpio]
+  P1.03: [gpio]
+  P1.04: [gpio]
+  P1.05: [gpio]
+  P1.06: [gpio]
+  P1.07: [gpio]
+  P1.08: [gpio]
+  P1.10: [gpio]
+  P1.11: [gpio]
+  P1.12: [gpio]
+  P1.13: [gpio]
+  P1.14: [gpio]
+  P1.15: [gpio]
+
+reserved_pins:
+  P0.00: 32.768 kHz crystal
+  P0.01: 32.768 kHz crystal
+  P0.05: UART0 RTS
+  P0.06: UART0 TX (console)
+  P0.07: UART0 CTS
+  P0.08: UART0 RX (console)
+  P0.09: NFC antenna
+  P0.10: NFC antenna
+  P0.11: button 1
+  P0.12: button 2
+  P0.24: button 3
+  P0.25: button 4
+  P0.13: LED 1
+  P0.14: LED 2
+  P0.15: LED 3
+  P0.16: LED 4
+  P0.17: QSPI flash CS
+  P0.19: QSPI flash SCK
+  P0.20: QSPI flash IO0
+  P0.21: QSPI flash IO1
+  P0.22: QSPI flash IO2
+  P0.23: QSPI flash IO3
+  P0.18: reset
+  P1.00: trace (SWO)
+
+i2c:
+  i2c0: {sda: P0.26, scl: P0.27}

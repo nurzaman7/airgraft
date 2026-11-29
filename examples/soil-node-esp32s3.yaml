@@ -1,0 +1,26 @@
+# A field node that reads soil moisture, air temperature/humidity and its
+# battery, and pulls its own updates over Wi-Fi.
+apiVersion: airgraft.dev/v1alpha1
+kind: Firmware
+metadata:
+  name: soil-node
+  version: 0.1.0
+  description: Soil moisture and microclimate node with direct Wi-Fi updates
+spec:
+  board: esp32s3-devkitc-1
+  sensors:
+    - id: soil
+      type: soil_moisture_analog
+      pins: {signal: GPIO4}
+    - id: battery
+      type: battery_voltage
+      pins: {signal: GPIO5}
+    - id: air
+      type: sht4x
+      bus: i2c0
+  sampling:
+    interval_s: 300
+  update:
+    delivery: direct
+    channel: https://updates.example.com/airgraft/soil-node-esp32s3
+    check_interval_s: 3600

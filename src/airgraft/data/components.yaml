@@ -1,0 +1,25 @@
+# Sensors a spec may name. In v0.1 every component uses a simulated driver in
+# the firmware templates; the catalog already drives validation and config.
+components:
+  sht4x:
+    description: Sensirion SHT4x temperature and relative humidity
+    interface: i2c
+    i2c_address: 0x44
+    outputs: [temperature_c, humidity_pct]
+  bme280:
+    description: Bosch BME280 temperature, humidity and pressure
+    interface: i2c
+    i2c_address: 0x76
+    outputs: [temperature_c, humidity_pct, pressure_hpa]
+  soil_moisture_analog:
+    description: Capacitive soil moisture probe with analog output
+    interface: adc
+    outputs: [soil_moisture_raw]
+  battery_voltage:
+    description: Battery voltage through a resistor divider
+    interface: adc
+    outputs: [battery_mv]
+  rain_gauge:
+    description: Tipping-bucket rain gauge (reed switch pulses)
+    interface: gpio
+    outputs: [rain_tips]

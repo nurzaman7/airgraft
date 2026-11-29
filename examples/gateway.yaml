@@ -1,0 +1,15 @@
+# Run with: airgraft gateway examples/gateway.yaml --once
+# Needs: pip install 'airgraft[ble]', and a gateway with Bluetooth LE.
+channel: https://updates.example.com/airgraft/soil-node-ble-nrf52840   # or a local directory
+public_key: keys/airgraft-signing.pub.pem
+state_dir: ~/.local/state/airgraft-gateway
+poll_interval_s: 600
+reboot_wait_s: 8
+reconnect_attempts: 6
+max_attempts_per_release: 3
+devices:
+  - id: field-a-node-1
+    board: nrf52840dk
+    firmware: soil-node-ble
+    transport: ble
+    address: "C0:FF:EE:00:00:01"   # BLE address; on macOS use the CoreBluetooth UUID
