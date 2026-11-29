@@ -68,10 +68,14 @@ natural-language front end arrives (see the [roadmap](roadmap.md)).
      cached between builds.
 
    `build-info.json` records the image reference and digest, the source commit,
-   the spec digest, and whether MCUboot's development key was used. ESP32-S3
-   builds are bit-for-bit reproducible (`CONFIG_APP_REPRODUCIBLE_BUILD`).
-   MCUboot signs with ECDSA, whose signatures are randomised, so nRF52840
-   signed images differ between builds.
+   the spec digest, and whether MCUboot's development key was used.
+
+   ESP32-S3 builds use `CONFIG_APP_REPRODUCIBLE_BUILD`. Two builds on the same
+   host produce identical images. Between an x86-64 and an ARM64 host, all code
+   and data are identical, but 65 bytes differ: the ELF file hash ESP-IDF
+   embeds, and the image checksum that covers it. MCUboot signs with ECDSA,
+   whose signatures are randomised, so nRF52840 signed images differ between
+   builds.
 3. **Release** first reads the version the image declares about itself: the
    ESP-IDF `esp_app_desc_t`, or the MCUboot image header. It refuses the
    release unless that version matches the spec. It then writes the channel.

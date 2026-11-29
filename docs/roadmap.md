@@ -7,7 +7,8 @@ spec later (a person or a model) passes the same checks.
 
 - [x] Spec schema with board and sensor-catalog checks that report every problem
 - [x] Render, and builds in pinned containers for ESP32-S3 (ESP-IDF v5.5.6) and
-      nRF52840 (Zephyr v4.4.2); ESP32-S3 builds are bit-for-bit reproducible
+      nRF52840 (Zephyr v4.4.2); ESP32-S3 builds are reproducible on one host,
+      and match in all code and data across x86-64 and ARM64
 - [x] Signed releases: version check against the image, canonical manifest,
       ECDSA P-256 signature, in-toto provenance, increasing sequence numbers
 - [x] ESP32-S3: pull over Wi-Fi with every check on the device, A/B slots,
